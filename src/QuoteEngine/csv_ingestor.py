@@ -1,8 +1,9 @@
-import csv
+import pandas as pd
+
 from typing import List
 
-from .quote_model import QuoteModel
-from .ingestor_interface import IngestorInterface
+from QuoteEngine.quote_model import QuoteModel
+from QuoteEngine.ingestor_interface import IngestorInterface
 
 
 class CSVIngestor(IngestorInterface):
@@ -18,15 +19,15 @@ class CSVIngestor(IngestorInterface):
     @classmethod
     def parse(cls, path: str) -> List[QuoteModel]:
         """Parse the CSV file and return a list of QuoteModel objects."""
-        quotes = []
         if not cls.can_ingest(path):
             raise ValueError(f'"Cannot ingest file with extension: {path.split(".")[-1]}"')
+
+        quotes = []
         try:
             with open(path, 'r', encoding='utf-8', newline='') as file:
-                reader = csv.reader(file)
-                next(reader, None)  # Skip the header row
+                df_reader = pd.read_csv(file, skiprows=1, header=None)
 
-                for line_number, row in enumerate(reader, start=2):
+                for line_number, row in enumerate(df_reader.values, start=2):
                     try:
                         body, author = row
                     except ValueError as exc:
@@ -36,7 +37,12 @@ class CSVIngestor(IngestorInterface):
 
                     quotes.append(QuoteModel(body, author))
                 return quotes
+            
         except FileNotFoundError as exc:
             raise FileNotFoundError(f'CSV file not found: {path}') from exc
-        except (PermissionError, UnicodeError, csv.Error) as exc:
+        
+        except (PermissionError, UnicodeError) as exc:
             raise ValueError(f'Unable to parse CSV file: {path}') from exc
+
+        except pd.errors.EmptyDataError as exc:
+            raise ValueError(f'No data found in CSV file: {path}') from exc

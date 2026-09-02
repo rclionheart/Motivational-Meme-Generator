@@ -4,8 +4,8 @@ import random
 from argparse import ArgumentParser
 from pathlib import Path
 
-from .QuoteEngine import Ingestor, QuoteModel
-from .MemeGenerator import MemeEngine
+from QuoteEngine import Ingestor, QuoteModel
+from MemeGenerator import MemeEngine
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -17,12 +17,10 @@ def generate_meme(path=None, body=None, author=None):
     if path is None:
         images_path = BASE_DIR / "_data/photos/dog/"
         imgs = []
-        for root, _, files in os.walk(images_path):
-            for filename in files:
-                image_path = Path(root) / filename
 
-            if image_path.suffix.lower() in {'.jpg', '.jpeg', '.png'}:
-                imgs.append(str(image_path))
+        for p in images_path.rglob("*"):
+            if p.suffix.lower() in {'.jpg', '.jpeg', '.png'}:
+                imgs.append(str(p))
 
         if not imgs:
             raise FileNotFoundError(
@@ -54,11 +52,11 @@ def generate_meme(path=None, body=None, author=None):
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description="Arguments for meme generator parsing.")
+    parser = ArgumentParser(description="Arguments for meme generator CLI parsing.")
 
-    parser.add_argument("path", type=str, help="Folder path for the image.")
-    parser.add_argument("body", type=str, help="Quote body to add to the image.")
-    parser.add_argument("author", type=str, help="Quote author to add to the image.")
+    parser.add_argument("--path", type=str, default=None, help="Folder path for the image.")
+    parser.add_argument("--body", type=str, default=None, help="Quote body to add to the image.")
+    parser.add_argument("--author", type=str, default=None, help="Quote author to add to the image.")
 
     args = parser.parse_args()
     

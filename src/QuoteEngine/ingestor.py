@@ -1,11 +1,11 @@
 from typing import List
 
-from .csv_ingestor import CSVIngestor
-from .docx_ingestor import DOCXIngestor
-from .ingestor_interface import IngestorInterface
-from .pdf_ingestor import PDFIngestor
-from .quote_model import QuoteModel
-from .txt_ingestor import TXTIngestor
+from QuoteEngine.csv_ingestor import CSVIngestor
+from QuoteEngine.docx_ingestor import DOCXIngestor
+from QuoteEngine.ingestor_interface import IngestorInterface
+from QuoteEngine.pdf_ingestor import PDFIngestor
+from QuoteEngine.quote_model import QuoteModel
+from QuoteEngine.txt_ingestor import TXTIngestor
 
 class Ingestor(IngestorInterface):
     """Final class that combines all ingestors into one interface."""

@@ -1,8 +1,8 @@
 from typing import List
 from docx import Document
 
-from .quote_model import QuoteModel
-from .ingestor_interface import IngestorInterface
+from QuoteEngine.quote_model import QuoteModel
+from QuoteEngine.ingestor_interface import IngestorInterface
 
 
 class DOCXIngestor(IngestorInterface):

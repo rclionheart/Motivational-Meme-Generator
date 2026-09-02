@@ -1,3 +1,5 @@
+import random
+
 from pathlib import Path
 from uuid import uuid4
 
@@ -10,6 +12,12 @@ class MemeEngine():
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
+    def _calculate_random_position(self, img_width: int, img_height: int):
+        """Calculate a random position for body and author text."""
+        x = random.randint(10, max(10, img_width - 250))
+        y = random.randint(10, max(10, img_height - 100))
+        return x, y
+
     def make_meme(self, img_path: str, text: str, author: str, width: int=500) -> str:
         """Generate a meme by adding a quote to an image.
         
@@ -19,25 +27,27 @@ class MemeEngine():
             author (str): The author of the quote.
             width (int): The desired width of the meme image. Default=500 pixels.
         """
-        img = Image.open(img_path)
-        ratio = width / img.width
-        height = int(img.height * ratio)  # Proportional resizing of image
-        img = img.resize((width, height))
-        draw = ImageDraw.Draw(img)
-        try:
-            font = ImageFont.truetype("arial.ttf", size= 40)
-        except IOError:
-            font = ImageFont.load_default()
-        position_body = (50, 250)  # Body text position
-        position_author = (50, 300)  # Author text position
-        text_color = (255, 255, 255)  # Generic white color
+        with Image.open(img_path) as img:
+            if img.width > width:
+                ratio = width / float(img.width)
+                height = int(ratio * img.width)  # Proportional resizing of image
+                img = img.resize((width, height), Image.Resampling.LANCZOS)
+                
+            draw = ImageDraw.Draw(img)
 
-        draw.text(position_body, text, fill=text_color, font=font)  # Body of text
-        draw.text(position_author, author, fill=text_color, font=font)  # Author of text
+            try:
+                font = ImageFont.truetype("arial.ttf", size= 40)
+            except IOError:
+                font = ImageFont.load_default()
 
-        filename = f'meme-{uuid4().hex}.jpg'
-        output_path = self.output_dir / filename
+            x, y = self._calculate_random_position(img.width, img.height)
+            
+            caption = f'"{text}"\n - {author}'
 
-        img.save(output_path)
+            draw.text((x, y), caption, font=font, fill=(255, 255, 255))
+
+            output_path = self.output_dir / f'meme-{uuid4().hex}.jpg'
+
+            img.save(output_path)
 
         return str(output_path)

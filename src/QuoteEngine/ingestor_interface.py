@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 
-from .quote_model import QuoteModel
+from QuoteEngine.quote_model import QuoteModel
 
 
 class IngestorInterface(ABC):

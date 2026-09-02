@@ -3,9 +3,9 @@ import os
 import requests
 import tempfile
 from pathlib import Path
-from flask import Flask, render_template, abort, request
-from .MemeGenerator import MemeEngine
-from .QuoteEngine import Ingestor
+from flask import Flask, render_template, abort, request, url_for
+from MemeGenerator import MemeEngine
+from QuoteEngine import Ingestor
 
 BASE_DIR = Path(__file__).resolve().parent  # Relative path handling
 
@@ -31,12 +31,9 @@ def setup():
 
     imgs = []
 
-    for root, _, files in os.walk(images_path):
-        for filename in files:
-            image_path = Path(root) / filename
-
-        if image_path.suffix.lower() in {'.jpg', '.jpeg', '.png'}:
-            imgs.append(str(image_path))
+    for p in images_path.rglob("*"):
+        if p.suffix.lower() in {'.jpg', '.jpeg', '.png'}:
+            imgs.append(str(p))    
 
     return quotes, imgs
 
@@ -49,7 +46,8 @@ def meme_rand():
     """ Generate a random meme """
     img = random.choice(imgs)
     quote = random.choice(quotes)
-    path = meme.make_meme(img, quote.body, quote.author)
+    generated_path = Path(meme.make_meme(img, quote.body, quote.author))
+    path = url_for('static', filename=generated_path.name)
     return render_template('meme.html', path=path)
 
 
@@ -78,10 +76,11 @@ def meme_post():
             temporary_file.write(response.content)
             temporary_path = temporary_file.name
 
-        path = meme.make_meme(
-            temporary_path,
-            body,
-            author,
+        generated_path = Path(meme.make_meme(temporary_path, body, author))
+
+        path = url_for(
+            'static',
+            filename=generated_path.name,
         )
 
     except requests.RequestException as exc:
