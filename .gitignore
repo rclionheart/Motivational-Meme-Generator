@@ -4,7 +4,6 @@
 env/
 .env
 venv/
-.src/__pycache__/
-.src/QuoteEngine/__pycache__/
-.src/MemeGenerator/__pycache__/
-
+__pyacache__/
+*.py[cod]
+*$py.class
